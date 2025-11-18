@@ -1,14 +1,34 @@
 import math
+import numpy as np
+from numpy.typing import NDArray
 
 
 # MSE
-def mean_square_error(y_true: list[float], y_pred: list[float]) -> float:
-    sum = 0
-    n = len(y_true)
-    for yt, yp in zip(y_true, y_pred):
-        sum += (yt - yp) ** 2
+def mean_square_error(y_true: list[float] | NDArray, y_pred: list[float] | NDArray) -> float:
+    y_true = np.array(y_true).reshape(-1, 1)
+    y_pred = np.array(y_pred)
 
-    return sum / n
+    if len(y_pred.shape) == 1:
+        y_pred = y_pred.reshape(-1, 1)
+
+    mse = np.mean((y_true - y_pred) ** 2)
+    return float(mse)
+
+
+# MSE Derivative
+def mean_square_error_derivative(
+    y_true: list[float] | NDArray, y_pred: list[float] | NDArray
+) -> list[float]:
+    y_true = np.array(y_true).reshape(-1, 1)
+    y_pred = np.array(y_pred)
+
+    if len(y_pred.shape) == 1:
+        y_pred = y_pred.reshape(-1, 1)
+
+    n = y_true.shape[0]
+    derivative = 2 * (y_pred - y_true) / n
+
+    return derivative
 
 
 # RMSE

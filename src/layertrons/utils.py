@@ -6,6 +6,7 @@ import numpy as np
 
 
 # Talvez seja útil
+# TODO: arrumar isso aqui
 def get_dataset(dataset_path: str) -> tuple[np.ndarray, np.ndarray]:
     """Load dataset from a given path."""
     data = np.loadtxt(dataset_path, delimiter=",")

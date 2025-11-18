@@ -2,18 +2,26 @@
 # Cada modelo teria métodos como fit, predict, evaluate, etc.
 # No Pytorch, é mais ou menos assim que funciona. Por exemplo: torch.nn.Sequential
 
+import numpy as np
 
-class Model:
-    def __init__(self, layers):
+class ModelLayerPerceptron:
+    def __init__(self):
+        pass
+
+    def forward(self, X):
+        raise NotImplementedError
+
+    def backward(self, dLoss):
+        raise NotImplementedError
+
+
+class Model(ModelLayerPerceptron):
+    def __init__(self, layers, loss, dloss, learning_rate=0.01):
         """Initialize the model parameters, like weights and biases, layers, loss, etc."""
-        # TODO: Talvez os pesos devam ser colocados aqui
-        """
-        layers: lista de objetos Dense.
-        """
-        self.layers = layers
-        self.loss_fn = None
-        self.loss_derivative = None
-        self.lr = None
+        self.layers: list = [layers]
+        self.loss_fn = loss
+        self.loss_derivative = dloss
+        self.lr = learning_rate
 
     # Define loss e otimizador
     def compile(self, loss, loss_derivative, learning_rate=0.01):
