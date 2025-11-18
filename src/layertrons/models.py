@@ -3,6 +3,9 @@
 # No Pytorch, é mais ou menos assim que funciona. Por exemplo: torch.nn.Sequential
 
 import numpy as np
+from numpy.typing import NDArray
+from layertrons.metrics import calculate_metrics
+
 
 class ModelLayerPerceptron:
     def __init__(self):
@@ -48,24 +51,41 @@ class Model(ModelLayerPerceptron):
                 layer.update_params(self.lr)
 
     # loop de treino
-    def fit(self, X, y, epochs=100, batch_size=32):
-        """Train the model on the given dataset."""
+    def fit(self, X, y, problem_type, epochs=100, batch_size=32):
+        """
+        Train the model on the given dataset.
+
+        Args:
+            X: Features (numpy array)
+            y: Labels/Targets (numpy array or pandas Series)
+            epochs: Number of training epochs
+            batch_size: Size of mini-batches
+            problem_type: 'binary', 'multiclass', 'regression', or None (auto-detect)
+        """
         m = X.shape[0]
 
         for epoch in range(epochs):
             permutation = np.random.permutation(m)
-            X = X[permutation]
-            y = y[permutation]
+            X_shuffled = X[permutation]
+            y_shuffled = (
+                y.values[permutation] if hasattr(y, "values") else y[permutation]
+            )
 
             epoch_loss = 0
+            all_predictions = []
+            all_labels = []
 
             # Mini-batches
             for i in range(0, m, batch_size):
-                X_batch = X[i : i + batch_size]
-                y_batch = y[i : i + batch_size]
+                X_batch = X_shuffled[i : i + batch_size]
+                y_batch = y_shuffled[i : i + batch_size]
 
                 # Forward
                 y_pred = self.forward(X_batch)
+
+                all_labels.extend(
+                    y_batch.flatten() if hasattr(y_batch, "flatten") else y_batch
+                )
 
                 # Loss
                 loss = self.loss_fn(y_batch, y_pred)
@@ -78,9 +98,26 @@ class Model(ModelLayerPerceptron):
                 # SGD update
                 self.update_weights()
 
-            print(f"Epoch {epoch + 1}/{epochs} - Loss: {epoch_loss:.4f}")
+            metrics = calculate_metrics(all_labels, all_predictions, problem_type)
 
-    def predict(self, X: list[list[float]]) -> list[float]:
+            # Formatar output baseado no tipo de problema
+            if problem_type == "regression":
+                print(
+                    f"Epoch {epoch + 1}/{epochs} - Loss: {epoch_loss:.4f} - "
+                    f"MAE: {metrics.get('mae', 0):.4f} - "
+                    f"RMSE: {metrics.get('rmse', 0):.4f} - "
+                    f"R²: {metrics.get('r2', 0):.4f}"
+                )
+            else:  # Classificação binária
+                print(
+                    f"Epoch {epoch + 1}/{epochs} - Loss: {epoch_loss:.4f} - "
+                    f"Acc: {metrics.get('accuracy', 0):.4f} - "
+                    f"Prec: {metrics.get('precision', 0):.4f} - "
+                    f"Rec: {metrics.get('recall', 0):.4f} - "
+                    f"F1: {metrics.get('f1_score', 0):.4f}"
+                )
+
+    def predict(self, X: list[list[float]] | NDArray) -> list[float]:
         """Make predictions using the trained model."""
         return self.forward(X)
 
