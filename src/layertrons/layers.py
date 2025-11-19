@@ -12,6 +12,8 @@ from layertrons.activations import (
     leaky_relu_derivative,
     elu,
     elu_derivative,
+    linear,
+    linear_derivative,
 )
 
 from layertrons.weights import xavier_uniform, xavier_normal, he_initialization
@@ -22,6 +24,7 @@ ACTIVATIONS = {
     "tanh": (tanh, tanh_derivative),
     "leaky_relu": (leaky_relu, leaky_relu_derivative),
     "elu": (elu, elu_derivative),
+    "linear": (linear, linear_derivative),
     # softmax no model so p crossentropy
 }
 
@@ -43,9 +46,11 @@ class Dense:
         # Verificar se a ativação é None, e se for, configurar como identidade
         if activation is None:
             self.activation = lambda x: x  # função identidade
-            self.activation_derivative = lambda x: np.ones_like(x)  # derivada da identidade é 1
+            self.activation_derivative = lambda x: np.ones_like(
+                x
+            )  # derivada da identidade é 1
         else:
-        # ativação
+            # ativação
             self.activation_name = activation
             self.activation, self.activation_derivative = ACTIVATIONS[activation]
 

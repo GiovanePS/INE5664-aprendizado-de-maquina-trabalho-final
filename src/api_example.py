@@ -91,7 +91,7 @@ print("xavier_normal(3,2):", xavier_normal(3,2))
 print("he_initialization(3,2):", he_initialization(3,2))
 
 
-print("=== TESTE DA DENSE ===")
+print("\n=== TESTE DA DENSE ===")
 
 # 4 amostras, 3 inputs
 X = np.random.randn(4, 3)

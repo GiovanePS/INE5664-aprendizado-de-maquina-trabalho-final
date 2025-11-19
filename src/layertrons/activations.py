@@ -14,8 +14,8 @@ def relu_derivative(x):
 
 # Sigmoid
 def sigmoid(x):
-    """ Interval: (0, 1)
-        Derivative: sigmoid(x) * (1 - sigmoid(x))
+    """Interval: (0, 1)
+    Derivative: sigmoid(x) * (1 - sigmoid(x))
     """
     x = np.clip(x, -500, 500)  # evitar overflow
     return 1 / (1 + np.exp(-x))
@@ -28,8 +28,8 @@ def sigmoid_derivative(x):
 
 # Tanh
 def tanh(x):
-    """ Interval: (-1, 1)
-        Derivative: 1 - tanh(x) ** 2
+    """Interval: (-1, 1)
+    Derivative: 1 - tanh(x) ** 2
     """
     # alternativamente, a lib math do python possui a função tanh:
     # return math.tanh(x)
@@ -66,3 +66,12 @@ def softmax(x):
     exps = np.exp(shift_x)
     return exps / np.sum(exps, axis=1, keepdims=True)
 
+
+# Linear / Identity (útil para regressão)
+def linear(x):
+    return x
+
+
+def linear_derivative(x):
+    # derivative of identity is 1 for all inputs
+    return np.ones_like(x)
