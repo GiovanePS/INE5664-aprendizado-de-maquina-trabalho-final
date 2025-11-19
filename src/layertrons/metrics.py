@@ -175,8 +175,41 @@ def calculate_metrics(y_true, y_pred, problem_type):
         metrics["recall"] = binary_recall(y_true, y_pred)
         metrics["f1_score"] = binary_f1_score(y_true, y_pred)
     elif problem_type == "multiclass":
-        # TODO:
-        ...
+        # Multiclass metrics (macro-averaged precision/recall/f1 + accuracy)
+        y_true_arr = np.array(y_true).reshape(-1)
+        y_pred_arr = np.array(y_pred).reshape(-1)
+
+        # Accuracy
+        metrics["accuracy"] = float(np.mean(y_true_arr == y_pred_arr))
+
+        # Compute per-class precision/recall/f1 (macro average)
+        labels = np.unique(np.concatenate([y_true_arr, y_pred_arr]))
+        precisions = []
+        recalls = []
+        f1s = []
+        for lbl in labels:
+            tp = int(np.sum((y_pred_arr == lbl) & (y_true_arr == lbl)))
+            fp = int(np.sum((y_pred_arr == lbl) & (y_true_arr != lbl)))
+            fn = int(np.sum((y_pred_arr != lbl) & (y_true_arr == lbl)))
+
+            precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+            recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+            f1 = (
+                2 * precision * recall / (precision + recall)
+                if (precision + recall) > 0
+                else 0.0
+            )
+
+            precisions.append(precision)
+            recalls.append(recall)
+            f1s.append(f1)
+
+        # Macro averages
+        metrics["precision"] = (
+            float(np.mean(precisions)) if len(precisions) > 0 else 0.0
+        )
+        metrics["recall"] = float(np.mean(recalls)) if len(recalls) > 0 else 0.0
+        metrics["f1_score"] = float(np.mean(f1s)) if len(f1s) > 0 else 0.0
     elif problem_type == "regression":
         metrics["mae"] = mean_absolute_error(y_true, y_pred)
         metrics["mse"] = mean_square_error(y_true, y_pred)
