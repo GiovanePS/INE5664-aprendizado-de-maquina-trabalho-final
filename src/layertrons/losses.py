@@ -4,7 +4,9 @@ from numpy.typing import NDArray
 
 
 # MSE
-def mean_square_error(y_true: list[float] | NDArray, y_pred: list[float] | NDArray) -> float:
+def mean_square_error(
+    y_true: list[float] | NDArray, y_pred: list[float] | NDArray
+) -> float:
     y_true = np.array(y_true).reshape(-1, 1)
     y_pred = np.array(y_pred)
 
@@ -28,6 +30,44 @@ def mean_square_error_derivative(
     n = y_true.shape[0]
     derivative = 2 * (y_pred - y_true) / n
 
+    return derivative
+
+
+# Binary Cross Entropy (vectorized)
+def binary_cross_entropy(
+    y_true: list[float] | NDArray, y_pred: list[float] | NDArray
+) -> float:
+    y_true = np.array(y_true).reshape(-1, 1)
+    y_pred = np.array(y_pred)
+
+    if len(y_pred.shape) == 1:
+        y_pred = y_pred.reshape(-1, 1)
+
+    eps = 1e-15
+    y_pred_clipped = np.clip(y_pred, eps, 1 - eps)
+    bce = -np.mean(
+        y_true * np.log(y_pred_clipped) + (1 - y_true) * np.log(1 - y_pred_clipped)
+    )
+    return float(bce)
+
+
+def binary_cross_entropy_derivative(
+    y_true: list[float] | NDArray, y_pred: list[float] | NDArray
+) -> list[float]:
+    """Return derivative dL/dy_pred (not dL/dz). For sigmoid output A, this is:
+    dL/dA = (A - y) / (A * (1 - A) * n)
+    This lets the layer backward multiply by activation_derivative(Z) to obtain dZ = (A - y)/n.
+    """
+    y_true = np.array(y_true).reshape(-1, 1)
+    y_pred = np.array(y_pred)
+
+    if len(y_pred.shape) == 1:
+        y_pred = y_pred.reshape(-1, 1)
+
+    n = y_true.shape[0]
+    eps = 1e-15
+    y_pred_clipped = np.clip(y_pred, eps, 1 - eps)
+    derivative = (y_pred_clipped - y_true) / (y_pred_clipped * (1 - y_pred_clipped) * n)
     return derivative
 
 
