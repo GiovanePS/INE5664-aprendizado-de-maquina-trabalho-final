@@ -40,9 +40,14 @@ class Dense:
         self.W = INITIALIZERS[initializer](n_inputs, n_outputs)
         self.b = np.zeros((1, n_outputs))
 
+        # Verificar se a ativação é None, e se for, configurar como identidade
+        if activation is None:
+            self.activation = lambda x: x  # função identidade
+            self.activation_derivative = lambda x: np.ones_like(x)  # derivada da identidade é 1
+        else:
         # ativação
-        self.activation_name = activation
-        self.activation, self.activation_derivative = ACTIVATIONS[activation]
+            self.activation_name = activation
+            self.activation, self.activation_derivative = ACTIVATIONS[activation]
 
         # variaveis backward
         self.X = None
