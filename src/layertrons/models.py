@@ -1,7 +1,3 @@
-# Talvez seja uma boa tratar os modelos como classes.
-# Cada modelo teria métodos como fit, predict, evaluate, etc.
-# No Pytorch, é mais ou menos assim que funciona. Por exemplo: torch.nn.Sequential
-
 import numpy as np
 from numpy.typing import NDArray
 from layertrons.metrics import calculate_metrics
@@ -56,7 +52,6 @@ class Model:
 
     # loop de treino
 
-
     def fit(self, X, y, problem_type, epochs=100, batch_size=32, verbose=1):
         """
         Train the model on the given dataset.
@@ -77,7 +72,9 @@ class Model:
         for epoch in range(epochs):
             permutation = np.random.permutation(m)
             X_shuffled = X[permutation]
-            y_shuffled = y.values[permutation] if hasattr(y, "values") else y[permutation]
+            y_shuffled = (
+                y.values[permutation] if hasattr(y, "values") else y[permutation]
+            )
 
             epoch_loss = 0
             all_predictions = []

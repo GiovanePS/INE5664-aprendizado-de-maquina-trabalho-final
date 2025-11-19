@@ -1,8 +1,6 @@
 import numpy as np
 import math
 
-# TODO: transformar em classes para passar tipagem para o modelo.
-
 
 # Uniform Xavier (ou Glorot) Initialization
 def xavier_uniform(n_inputs: int, n_outputs: int) -> np.ndarray:

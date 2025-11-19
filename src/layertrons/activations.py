@@ -31,10 +31,6 @@ def tanh(x):
     """Interval: (-1, 1)
     Derivative: 1 - tanh(x) ** 2
     """
-    # alternativamente, a lib math do python possui a função tanh:
-    # return math.tanh(x)
-    # equivalente à implementação manual:
-    # return (1 - math.exp(-2 * x)) / (1 + math.exp(-2 * x))
     return np.tanh(x)
 
 

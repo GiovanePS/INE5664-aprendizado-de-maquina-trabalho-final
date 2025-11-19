@@ -29,13 +29,13 @@ class SGD(Optimizer):
     """
 
     def __init__(self, lr: float = 0.01, momentum: float = 0.0):
-        self.lr = lr
+        self.lr = lr  # taxa de aprendizado
         self.momentum = momentum
         # map layer id -> (vW, vb)
         self._velocities: Dict[int, Tuple[np.ndarray, np.ndarray]] = {}
 
     def step(self, layers: list) -> None:
-        for layer in layers:
+        for layer in layers:  # Verifica se a camada possui pesos e gradientes (dW e db)
             if not hasattr(layer, "W") or getattr(layer, "dW", None) is None:
                 continue
 
@@ -90,7 +90,9 @@ class Adam(Optimizer):
             dW = layer.dW
             db = layer.db
 
-            if key not in self._state:
+            if (
+                key not in self._state
+            ):  # Se o estado da camada não existir, inicializa as médias m e v
                 mW = np.zeros_like(dW)
                 vW = np.zeros_like(dW)
                 mb = np.zeros_like(db)

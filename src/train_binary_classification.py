@@ -2,10 +2,7 @@ import pandas as pd
 import numpy as np
 from layertrons.models import Model
 from layertrons.layers import Dense
-from layertrons.losses import (
-    binary_cross_entropy,
-    binary_cross_entropy_derivative
-)
+from layertrons.losses import binary_cross_entropy, binary_cross_entropy_derivative
 from layertrons.optimizers import Adam
 from layertrons.utils import get_dataset
 import os
@@ -27,12 +24,16 @@ def train_binary_classification():
     ]
 
     data_path = "datasets/magic04.data"
-    if os.path.exists(data_path):
+    if os.path.exists(
+        data_path
+    ):  # Carregando o dataset. Caso não exista, cria um dataset sintético para testar
         df = pd.read_csv(data_path, names=cols)
         df["class"] = (df["class"] == "g").astype(int)  # transform labels em 0 e 1
     else:
         # fallback: criar um dataset sintético pequeno para smoke-test
-        print(f"Aviso: '{data_path}' não encontrado. Usando dataset sintético para teste.")
+        print(
+            f"Aviso: '{data_path}' não encontrado. Usando dataset sintético para teste."
+        )
         n = 200
         rng = np.random.RandomState(42)
         X_syn = rng.normal(size=(n, len(cols) - 1))
@@ -51,7 +52,6 @@ def train_binary_classification():
     # assign an optimizer (Adam is a good default)
     model.optimizer = Adam(lr=0.01)
 
-    # Ver como pegar esse valor dinamicamente.
     batch_size = 32  # linhas do dataset
     epochs = 10  # Reduzido para testar mais rápido
 
@@ -60,9 +60,6 @@ def train_binary_classification():
     y = df["class"].values.astype(int)
 
     history = model.fit(X, y, "binary", epochs=epochs, batch_size=batch_size, verbose=1)
-
-    # TODO:
-    # train, validation, test = layertrons.load_data()
 
 
 if __name__ == "__main__":

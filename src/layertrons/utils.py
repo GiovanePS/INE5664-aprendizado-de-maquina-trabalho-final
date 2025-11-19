@@ -1,12 +1,6 @@
-# Por enquanto essas funções ficarão aqui. Talvez futuramente a gente mova elas para outros arquivos.
-
 import numpy as np
 
-# Utils
 
-
-# Talvez seja útil
-# TODO: arrumar isso aqui
 def get_dataset(dataset_path: str) -> tuple[np.ndarray, np.ndarray]:
     """Load dataset from a given path."""
     data = np.loadtxt(dataset_path, delimiter=",")
@@ -26,6 +20,3 @@ def synthetic_data(
     y = np.dot(X, weight) + bias
     y += np.random.normal(0, 0.01, y.shape)
     return X, y.reshape((-1, 1))
-
-
-# Funções de erro

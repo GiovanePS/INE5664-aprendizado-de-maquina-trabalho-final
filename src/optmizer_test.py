@@ -19,7 +19,7 @@ def run_demo(optimizer, name, epochs=25, batch_size=32):
 
     np.random.seed(42)
 
-    # parâmetros verdadeiros
+    # parâmetros verdadeiros p geração de dados sintéticos
     true_w = [2.0, -3.0]
     true_b = 0.5
 
@@ -36,6 +36,7 @@ def run_demo(optimizer, name, epochs=25, batch_size=32):
     initial_loss = mean_square_error(y, model.predict(X))
     print(f"Initial loss: {initial_loss:.6f}")
 
+    # Treinando o modelo com os dados sintéticos
     model.fit(X, y, "regression", epochs=epochs, batch_size=batch_size)
 
     final_loss = mean_square_error(y, model.predict(X))
@@ -46,6 +47,8 @@ def run_demo(optimizer, name, epochs=25, batch_size=32):
 if __name__ == "__main__":
     sgd = SGD(lr=0.05, momentum=0.9)
     adam = Adam(lr=0.01)
+
+    # Definindo os otimizadores com as respectivas taxas de aprendizado e parâmetros
 
     run_demo(sgd, "SGD (lr=0.05, momentum=0.9)")
     run_demo(adam, "Adam (lr=0.01)")
