@@ -58,6 +58,10 @@ from layertrons.activations import (
     leaky_relu, elu, softmax
 )
 
+from layertrons.models import Model
+from layertrons.losses import mean_square_error, mean_square_error_derivative
+
+
 from layertrons.weights import (
     xavier_uniform, xavier_normal, he_initialization
 )

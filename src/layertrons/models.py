@@ -21,7 +21,11 @@ class ModelLayerPerceptron:
 class Model(ModelLayerPerceptron):
     def __init__(self, layers, loss, dloss, learning_rate=0.01):
         """Initialize the model parameters, like weights and biases, layers, loss, etc."""
-        self.layers: list = [layers]
+        # Accept either a single layer or a list of layers
+        if isinstance(layers, list):
+            self.layers: list = layers
+        else:
+            self.layers: list = [layers]
         self.loss_fn = loss
         self.loss_derivative = dloss
         self.lr = learning_rate
@@ -83,39 +87,57 @@ class Model(ModelLayerPerceptron):
                 # Forward
                 y_pred = self.forward(X_batch)
 
+                # Coleta labels (flatten para 1D)
                 all_labels.extend(
                     y_batch.flatten() if hasattr(y_batch, "flatten") else y_batch
                 )
 
-                # Loss
-                loss = self.loss_fn(y_batch, y_pred)
-                epoch_loss += loss
+                # Formata e coleta previsões para cálculo de métricas
+                # Suporta: regression (valores contínuos), binary (1 saída com sigmoid ou 2 saídas com logits/softmax)
+                y_pred_arr = np.array(y_pred)
+                if problem_type == "regression":
+                    preds = y_pred_arr.flatten()
+                else:
+                    # classificação
+                    if y_pred_arr.ndim == 2 and y_pred_arr.shape[1] > 1:
+                        # Probabilidades por classe -> pega argmax
+                        preds = np.argmax(y_pred_arr, axis=1)
+                    else:
+                        # Saída única (sigmoid) -> threshold 0.5
+                        preds = (y_pred_arr.flatten() >= 0.5).astype(int)
 
-                # Backward
-                dLoss = self.loss_derivative(y_batch, y_pred)
-                self.backward(dLoss)
+                # Append predictions to the global list used by metrics
+                all_predictions.extend(preds.tolist())
 
-                # SGD update
-                self.update_weights()
+            # Loss
+            loss = self.loss_fn(y_batch, y_pred)
+            epoch_loss += loss
 
-            metrics = calculate_metrics(all_labels, all_predictions, problem_type)
+            # Backward
+            dLoss = self.loss_derivative(y_batch, y_pred)
+            self.backward(dLoss)
 
-            # Formatar output baseado no tipo de problema
-            if problem_type == "regression":
-                print(
-                    f"Epoch {epoch + 1}/{epochs} - Loss: {epoch_loss:.4f} - "
-                    f"MAE: {metrics.get('mae', 0):.4f} - "
-                    f"RMSE: {metrics.get('rmse', 0):.4f} - "
-                    f"R²: {metrics.get('r2', 0):.4f}"
-                )
-            else:  # Classificação binária
-                print(
-                    f"Epoch {epoch + 1}/{epochs} - Loss: {epoch_loss:.4f} - "
-                    f"Acc: {metrics.get('accuracy', 0):.4f} - "
-                    f"Prec: {metrics.get('precision', 0):.4f} - "
-                    f"Rec: {metrics.get('recall', 0):.4f} - "
-                    f"F1: {metrics.get('f1_score', 0):.4f}"
-                )
+            # SGD update
+            self.update_weights()
+
+        metrics = calculate_metrics(all_labels, all_predictions, problem_type)
+
+        # Formatar output baseado no tipo de problema
+        if problem_type == "regression":
+            print(
+                f"Epoch {epoch + 1}/{epochs} - Loss: {epoch_loss:.4f} - "
+                f"MAE: {metrics.get('mae', 0):.4f} - "
+                f"RMSE: {metrics.get('rmse', 0):.4f} - "
+                f"R²: {metrics.get('r2', 0):.4f}"
+            )
+        else:  # Classificação binária
+            print(
+                f"Epoch {epoch + 1}/{epochs} - Loss: {epoch_loss:.4f} - "
+                f"Acc: {metrics.get('accuracy', 0):.4f} - "
+                f"Prec: {metrics.get('precision', 0):.4f} - "
+                f"Rec: {metrics.get('recall', 0):.4f} - "
+                f"F1: {metrics.get('f1_score', 0):.4f}"
+            )
 
     def predict(self, X: list[list[float]] | NDArray) -> list[float]:
         """Make predictions using the trained model."""
