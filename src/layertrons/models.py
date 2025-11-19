@@ -22,10 +22,7 @@ class Model(ModelLayerPerceptron):
     def __init__(self, layers, loss, dloss, learning_rate=0.01, optimizer=None):
         """Initialize the model parameters, like weights and biases, layers, loss, etc."""
         # Accept either a single layer or a list of layers
-        if isinstance(layers, list):
-            self.layers: list = layers
-        else:
-            self.layers: list = [layers]
+        self.layers: list = layers
         self.loss_fn = loss
         self.loss_derivative = dloss
         self.lr = learning_rate
@@ -69,7 +66,9 @@ class Model(ModelLayerPerceptron):
                 layer.update_params(self.lr)
 
     # loop de treino
-    def fit(self, X, y, problem_type, epochs=100, batch_size=32):
+
+
+    def fit(self, X, y, problem_type, epochs=100, batch_size=32, verbose=1):
         """
         Train the model on the given dataset.
 
@@ -82,19 +81,20 @@ class Model(ModelLayerPerceptron):
         """
         m = X.shape[0]
 
+        history = {"loss": []}
+
         for epoch in range(epochs):
             permutation = np.random.permutation(m)
             X_shuffled = X[permutation]
-            y_shuffled = (
-                y.values[permutation] if hasattr(y, "values") else y[permutation]
-            )
+            y_shuffled = y.values[permutation] if hasattr(y, "values") else y[permutation]
 
             epoch_loss = 0
             all_predictions = []
             all_labels = []
 
             # Mini-batches
-            for i in range(0, m, batch_size):
+            num_batches = int(np.ceil(m / batch_size))
+            for batch_idx, i in enumerate(range(0, m, batch_size)):
                 X_batch = X_shuffled[i : i + batch_size]
                 y_batch = y_shuffled[i : i + batch_size]
 
@@ -127,6 +127,14 @@ class Model(ModelLayerPerceptron):
                 loss = self.loss_fn(y_batch, y_pred)
                 epoch_loss += loss
 
+                # Se verbose >=2, imprime progresso por batch (limitando saída se desejar)
+                if verbose >= 2:
+                    # imprimir apenas as primeiras 99 iterações quando houver muitos batches
+                    if batch_idx < 99:
+                        print(
+                            f"Epoch {epoch + 1}/{epochs} - Batch {batch_idx + 1}/{num_batches} - Batch Loss: {loss:.6f}"
+                        )
+
                 # Backward (por batch)
                 dLoss = self.loss_derivative(y_batch, y_pred)
                 self.backward(dLoss)
@@ -134,24 +142,34 @@ class Model(ModelLayerPerceptron):
                 # Atualiza pesos (por batch)
                 self.update_weights()
 
-        metrics = calculate_metrics(all_labels, all_predictions, problem_type)
+            # Métricas da época
+            metrics = calculate_metrics(all_labels, all_predictions, problem_type)
 
-        # Formatar output baseado no tipo de problema
-        if problem_type == "regression":
-            print(
-                f"Epoch {epoch + 1}/{epochs} - Loss: {epoch_loss:.4f} - "
-                f"MAE: {metrics.get('mae', 0):.4f} - "
-                f"RMSE: {metrics.get('rmse', 0):.4f} - "
-                f"R²: {metrics.get('r2', 0):.4f}"
-            )
-        else:  # Classificação binária
-            print(
-                f"Epoch {epoch + 1}/{epochs} - Loss: {epoch_loss:.4f} - "
-                f"Acc: {metrics.get('accuracy', 0):.4f} - "
-                f"Prec: {metrics.get('precision', 0):.4f} - "
-                f"Rec: {metrics.get('recall', 0):.4f} - "
-                f"F1: {metrics.get('f1_score', 0):.4f}"
-            )
+            # Média da perda da época
+            epoch_loss /= num_batches  # Calcula a média da perda por época
+
+            # Salvar histórico de perda por época
+            history["loss"].append(epoch_loss)
+
+            # Formatar output baseado no tipo de problema
+            if problem_type == "regression":
+                print(
+                    f"Epoch {epoch + 1}/{epochs} - Loss: {epoch_loss:.4f} - "
+                    f"MAE: {metrics.get('mae', 0):.4f} - "
+                    f"RMSE: {metrics.get('rmse', 0):.4f} - "
+                    f"R²: {metrics.get('r2', 0):.4f}"
+                )
+            else:  # Classificação binária
+                print(
+                    f"Epoch {epoch + 1}/{epochs} - Loss: {epoch_loss:.4f} - "
+                    f"Acc: {metrics.get('accuracy', 0):.4f} - "
+                    f"Prec: {metrics.get('precision', 0):.4f} - "
+                    f"Rec: {metrics.get('recall', 0):.4f} - "
+                    f"F1: {metrics.get('f1_score', 0):.4f}"
+                )
+
+        # Retorna o histórico de perdas
+        return history
 
     def predict(self, X: list[list[float]] | NDArray) -> list[float]:
         """Make predictions using the trained model."""

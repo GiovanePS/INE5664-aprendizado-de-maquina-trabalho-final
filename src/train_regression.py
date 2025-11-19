@@ -11,7 +11,7 @@ def train_regression():
 
     df = pd.read_csv('datasets/housing.csv', encoding='ISO-8859-1')
 
-    print(df.head())
+    # print(df.head())
 
     df = pd.get_dummies(df, columns=['ocean_proximity'])
 
@@ -21,28 +21,28 @@ def train_regression():
    
     y = np.log1p(y)  
 
-    print("Valores nulos em X:")
-    print(X.isnull().sum())
-    print("Valores nulos em y:")
-    print(y.isnull().sum())
+    # print("Valores nulos em X:")
+    # print(X.isnull().sum())
+    # print("Valores nulos em y:")
+    # print(y.isnull().sum())
 
     X = X.fillna(X.mean())  
     y = y.fillna(y.mean())  
 
-    print("Valores nulos após o preenchimento em X:")
-    print(X.isnull().sum())  
+    # print("Valores nulos após o preenchimento em X:")
+    # print(X.isnull().sum())  
 
-    print("Verificando colunas com valores constantes:")
-    print((X.nunique() == 1).sum())  
+    # print("Verificando colunas com valores constantes:")
+    # print((X.nunique() == 1).sum())  
 
     X = X.loc[:, X.nunique() > 1]
 
     scaler = MinMaxScaler()
     X_scaled = scaler.fit_transform(X)
 
-    print("Min e Max dos dados normalizados:")
-    print(X_scaled.min(axis=0))  
-    print(X_scaled.max(axis=0))  
+    # print("Min e Max dos dados normalizados:")
+    # print(X_scaled.min(axis=0))  
+    # print(X_scaled.max(axis=0))  
 
     model = Model(
         layers=[
@@ -60,6 +60,5 @@ def train_regression():
 
     predictions = model.predict(X_scaled)
 
-    print(predictions)
-
-train_regression()
+    # print("Predictions:")
+    # print(predictions)
