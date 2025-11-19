@@ -21,7 +21,7 @@ class ModelLayerPerceptron:
 class Model(ModelLayerPerceptron):
     def __init__(self, layers, loss, dloss, learning_rate=0.01):
         """Initialize the model parameters, like weights and biases, layers, loss, etc."""
-        self.layers: list = [layers]
+        self.layers: list = layers
         self.loss_fn = loss
         self.loss_derivative = dloss
         self.lr = learning_rate
@@ -34,8 +34,11 @@ class Model(ModelLayerPerceptron):
 
     # Forward geral (todas as camadas)
     def forward(self, X):
+        # print("Input recebido:", X.shape)
         for layer in self.layers:
             X = layer.forward(X)
+        # print("Output final (y_pred):", X.shape) 
+
         return X
 
     # Backward geral (todas as camadas)
@@ -83,6 +86,9 @@ class Model(ModelLayerPerceptron):
                 # Forward
                 y_pred = self.forward(X_batch)
 
+                all_predictions.extend(
+                     y_pred.flatten() if hasattr(y_pred, "flatten") else y_pred
+                )
                 all_labels.extend(
                     y_batch.flatten() if hasattr(y_batch, "flatten") else y_batch
                 )
