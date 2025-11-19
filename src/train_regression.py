@@ -45,10 +45,10 @@ def train_regression():
     model = Model(
         layers=[
             Dense(
-                X_scaled.shape[1], 64, activation="relu", initializer="xavier_uniform"
+                8, 32, activation="relu", initializer="xavier_uniform"
             ),
-            Dense(64, 32, activation="relu", initializer="xavier_uniform"),
-            Dense(32, 1, activation=None, initializer="xavier_uniform"),
+            Dense(32, 32, activation="relu", initializer="xavier_uniform"),
+            Dense(32, 1, activation="linear", initializer="xavier_uniform"),
         ],
         loss=mean_square_error,
         dloss=mean_square_error_derivative,
@@ -57,13 +57,13 @@ def train_regression():
     model.compile(
         loss=mean_square_error,
         loss_derivative=mean_square_error_derivative,
-        learning_rate=0.001,
+        learning_rate=0.0009,
     )
 
     model.fit(
         X_scaled,
         y.values if hasattr(y, "values") else y,
         epochs=100,
-        batch_size=128,
+        batch_size=16,
         problem_type="regression",
     )
