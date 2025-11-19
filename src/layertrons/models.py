@@ -3,6 +3,7 @@
 # No Pytorch, é mais ou menos assim que funciona. Por exemplo: torch.nn.Sequential
 
 import numpy as np
+from numpy.typing import NDArray
 from layertrons.metrics import calculate_metrics
 
 
@@ -161,3 +162,7 @@ class Model:
 
         # Retorna o histórico contendo perdas e métricas por época
         return history
+
+    def predict(self, X: list[list[float]] | NDArray) -> list[float]:
+        """Make predictions using the trained model."""
+        return self.forward(X)
