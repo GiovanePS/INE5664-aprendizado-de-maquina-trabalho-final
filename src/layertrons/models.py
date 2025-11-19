@@ -22,7 +22,7 @@ class Model(ModelLayerPerceptron):
     def __init__(self, layers, loss, dloss, learning_rate=0.01, optimizer=None):
         """Initialize the model parameters, like weights and biases, layers, loss, etc."""
         # Accept either a single layer or a list of layers
-        self.layers: list = layers
+        self.layers: list = layers if isinstance(layers, list) else [layers]
         self.loss_fn = loss
         self.loss_derivative = dloss
         self.lr = learning_rate
