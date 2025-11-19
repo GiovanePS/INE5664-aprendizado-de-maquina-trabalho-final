@@ -19,20 +19,6 @@ source env/bin/activate  # Linux/Mac
 pip install -r src/requirements.txt
 ```
 
-## Uso
-
-Execute os scripts de treinamento disponíveis:
-
-```bash
-cd src
-python main.py
-```
-
-Os scripts de treinamento disponíveis são:
-- `train_binary_classification.py` - Classificação binária (dataset MAGIC)
-- `train_multiclass_classification.py` - Classificação multiclasse (dataset Iris)
-- `train_regression.py` - Regressão (dataset California Housing)
-
 ## Arquitetura da API
 
 A biblioteca está organizada no diretório `src/layertrons/` com os seguintes módulos:
