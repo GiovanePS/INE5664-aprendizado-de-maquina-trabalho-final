@@ -4,7 +4,6 @@ import os
 from layertrons.models import Model
 from layertrons.layers import Dense
 from layertrons.losses import mean_square_error, mean_square_error_derivative
-from sklearn.preprocessing import MinMaxScaler
 
 def train_regression():
     os.chdir(os.path.dirname(os.path.abspath(__file__)))  
@@ -38,8 +37,14 @@ def train_regression():
 
     X = X.loc[:, X.nunique() > 1]
 
-    scaler = MinMaxScaler() #PRECISA SER MANUAL
-    X_scaled = scaler.fit_transform(X)
+    # Normalização Min-Max manual (por coluna)
+    # X é um DataFrame; calculamos min/max por coluna e normalizamos para [0,1].
+    X_min = X.min()
+    X_max = X.max()
+    denom = X_max - X_min
+    # Evita divisão por zero quando a coluna é constante
+    denom[denom == 0] = 1.0
+    X_scaled = ((X - X_min) / denom).values
 
     # print("Min e Max dos dados normalizados:")
     # print(X_scaled.min(axis=0))  

@@ -19,6 +19,7 @@ def train_binary_classification():
         "fDist",
         "class",
     ]
+    
     df = pd.read_csv("datasets/magic04.data", names=cols)
     df["class"] = (df["class"] == "g").astype(int)  # transform labels em 0 e 1
 
