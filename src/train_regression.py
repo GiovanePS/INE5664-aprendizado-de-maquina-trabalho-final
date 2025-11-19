@@ -67,5 +67,3 @@ def train_regression():
         batch_size=128,
         problem_type="regression",
     )
-
-    predictions = model.predict(X_scaled)
