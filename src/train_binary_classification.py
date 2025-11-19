@@ -3,10 +3,8 @@ import numpy as np
 from layertrons.models import Model
 from layertrons.layers import Dense
 from layertrons.losses import (
-    mean_square_error,
-    mean_square_error_derivative,
     binary_cross_entropy,
-    binary_cross_entropy_derivative,
+    binary_cross_entropy_derivative
 )
 from layertrons.optimizers import Adam
 from layertrons.utils import get_dataset
@@ -62,10 +60,6 @@ def train_binary_classification():
     y = df["class"].values.astype(int)
 
     history = model.fit(X, y, "binary", epochs=epochs, batch_size=batch_size, verbose=1)
-
-    # Avaliação final
-    metrics = model.evaluate(X, y, problem_type="binary")
-    print("Final metrics:", metrics)
 
     # TODO:
     # train, validation, test = layertrons.load_data()

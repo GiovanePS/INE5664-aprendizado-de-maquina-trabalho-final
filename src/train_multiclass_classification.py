@@ -91,7 +91,7 @@ def train_multiclass_classification():
         layers=[
             Dense(n_features, 64, activation="relu", initializer="xavier_uniform"),
             Dense(64, 32, activation="relu", initializer="xavier_uniform"),
-            Dense(32, n_classes, activation=None, initializer="xavier_uniform"),
+            Dense(32, n_classes, activation="linear", initializer="xavier_uniform"),
         ],
         loss=categorical_cross_entropy,
         dloss=categorical_cross_entropy_derivative,
