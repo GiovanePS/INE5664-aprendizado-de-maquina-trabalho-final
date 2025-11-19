@@ -5,6 +5,8 @@
 import numpy as np
 from numpy.typing import NDArray
 from layertrons.metrics import calculate_metrics
+from layertrons.activations import softmax
+from layertrons.losses import binary_cross_entropy, binary_cross_entropy_derivative
 
 
 class ModelLayerPerceptron:
@@ -67,7 +69,6 @@ class Model(ModelLayerPerceptron):
 
     # loop de treino
 
-
     def fit(self, X, y, problem_type, epochs=100, batch_size=32, verbose=1):
         """
         Train the model on the given dataset.
@@ -82,11 +83,15 @@ class Model(ModelLayerPerceptron):
         m = X.shape[0]
 
         history = {"loss": []}
+        # also record metrics per epoch
+        history["metrics"] = []
 
         for epoch in range(epochs):
             permutation = np.random.permutation(m)
             X_shuffled = X[permutation]
-            y_shuffled = y.values[permutation] if hasattr(y, "values") else y[permutation]
+            y_shuffled = (
+                y.values[permutation] if hasattr(y, "values") else y[permutation]
+            )
 
             epoch_loss = 0
             all_predictions = []
@@ -148,8 +153,9 @@ class Model(ModelLayerPerceptron):
             # Média da perda da época
             epoch_loss /= num_batches  # Calcula a média da perda por época
 
-            # Salvar histórico de perda por época
+            # Salvar histórico de perda e métricas por época
             history["loss"].append(epoch_loss)
+            history["metrics"].append(metrics)
 
             # Formatar output baseado no tipo de problema
             if problem_type == "regression":
@@ -168,13 +174,49 @@ class Model(ModelLayerPerceptron):
                     f"F1: {metrics.get('f1_score', 0):.4f}"
                 )
 
-        # Retorna o histórico de perdas
+        # Retorna o histórico contendo perdas e métricas por época
         return history
 
     def predict(self, X: list[list[float]] | NDArray) -> list[float]:
         """Make predictions using the trained model."""
         return self.forward(X)
 
-    def evaluate(self, X: list[list[float]], y: list[float]) -> float:
-        """Evaluate the model performance on the given dataset."""
-        ...
+    def predict_proba(self, X: list[list[float]] | NDArray) -> NDArray:
+        """Return probabilities for classification tasks.
+        - If output has shape (n, C) with C>1 -> apply softmax to get class probabilities
+        - If output has shape (n, 1) -> assume binary probability (sigmoid was applied in last layer)
+        """
+        out = np.array(self.predict(X))
+        if out.ndim == 1:
+            out = out.reshape(-1, 1)
+
+        if out.shape[1] > 1:
+            return softmax(out)
+        return out
+
+    def predict_classes(self, X: list[list[float]] | NDArray) -> NDArray:
+        proba = self.predict_proba(X)
+        if proba.ndim == 2 and proba.shape[1] > 1:
+            return np.argmax(proba, axis=1)
+        return (proba.ravel() >= 0.5).astype(int)
+
+    def evaluate(
+        self, X: list[list[float]], y: list[float], problem_type: str = "regression"
+    ) -> dict:
+        """Evaluate dataset and return metrics dict.
+
+        Args:
+            X: features
+            y: labels/targets
+            problem_type: 'regression', 'binary' or 'multiclass'
+        """
+        X = np.array(X)
+        y = np.array(y)
+        if problem_type == "regression":
+            y_pred = np.array(self.predict(X)).ravel()
+        elif problem_type in ("binary", "multiclass"):
+            y_pred = self.predict_classes(X)
+        else:
+            raise ValueError(f"Unknown problem_type: {problem_type}")
+
+        return calculate_metrics(y, y_pred, problem_type=problem_type)
