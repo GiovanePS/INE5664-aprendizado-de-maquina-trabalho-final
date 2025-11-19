@@ -19,7 +19,7 @@ class ModelLayerPerceptron:
 
 
 class Model(ModelLayerPerceptron):
-    def __init__(self, layers, loss, dloss, learning_rate=0.01):
+    def __init__(self, layers, loss, dloss, learning_rate=0.01, optimizer=None):
         """Initialize the model parameters, like weights and biases, layers, loss, etc."""
         # Accept either a single layer or a list of layers
         if isinstance(layers, list):
@@ -29,19 +29,23 @@ class Model(ModelLayerPerceptron):
         self.loss_fn = loss
         self.loss_derivative = dloss
         self.lr = learning_rate
+        # optimizer can be an instance of an Optimizer (e.g., SGD, Adam) or None
+        self.optimizer = optimizer
 
     # Define loss e otimizador
     def compile(self, loss, loss_derivative, learning_rate=0.01):
         self.loss_fn = loss
         self.loss_derivative = loss_derivative
         self.lr = learning_rate
+        # preserve compatibility: compile may be used to update learning rate only
+        # optimizer can be set directly on the model (self.optimizer)
 
     # Forward geral (todas as camadas)
     def forward(self, X):
         # print("Input recebido:", X.shape)
         for layer in self.layers:
             X = layer.forward(X)
-        # print("Output final (y_pred):", X.shape) 
+        # print("Output final (y_pred):", X.shape)
 
         return X
 
@@ -53,6 +57,13 @@ class Model(ModelLayerPerceptron):
 
     # Atualiza todos os pesos
     def update_weights(self):
+        # If an optimizer object is provided, delegate the weight update to it
+        if self.optimizer is not None and hasattr(self.optimizer, "step"):
+            # optimizer.step will iterate over layers and apply updates using layer.dW / layer.db
+            self.optimizer.step(self.layers)
+            return
+
+        # Fallback: each layer performs its own parameter update (SGD-style)
         for layer in self.layers:
             if hasattr(layer, "update_params"):
                 layer.update_params(self.lr)
@@ -90,9 +101,7 @@ class Model(ModelLayerPerceptron):
                 # Forward
                 y_pred = self.forward(X_batch)
 
-                all_predictions.extend(
-                     y_pred.flatten() if hasattr(y_pred, "flatten") else y_pred
-                )
+                # Coleta labels (flatten para 1D)
                 all_labels.extend(
                     y_batch.flatten() if hasattr(y_batch, "flatten") else y_batch
                 )
@@ -114,16 +123,16 @@ class Model(ModelLayerPerceptron):
                 # Append predictions to the global list used by metrics
                 all_predictions.extend(preds.tolist())
 
-            # Loss
-            loss = self.loss_fn(y_batch, y_pred)
-            epoch_loss += loss
+                # Loss (por batch)
+                loss = self.loss_fn(y_batch, y_pred)
+                epoch_loss += loss
 
-            # Backward
-            dLoss = self.loss_derivative(y_batch, y_pred)
-            self.backward(dLoss)
+                # Backward (por batch)
+                dLoss = self.loss_derivative(y_batch, y_pred)
+                self.backward(dLoss)
 
-            # SGD update
-            self.update_weights()
+                # Atualiza pesos (por batch)
+                self.update_weights()
 
         metrics = calculate_metrics(all_labels, all_predictions, problem_type)
 
